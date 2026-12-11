@@ -85,7 +85,7 @@ export function classifyZoneState(
 }
 
 export function createZoneMonitor(options = {}) {
-  const zone = options.zone ?? DEFAULT_MONITORING_ZONE;
+  let zone = { ...(options.zone ?? DEFAULT_MONITORING_ZONE) };
   const minOverlapRatio = options.minOverlapRatio ?? 0;
   const observingMs = options.observingMs ?? 2000;
   const buildupMs = options.buildupMs ?? 5000;
@@ -95,6 +95,11 @@ export function createZoneMonitor(options = {}) {
 
   function reset() {
     zoneEntries.clear();
+  }
+ 
+  function setZone(newZone) {
+    zone = { ...newZone };
+    reset();
   }
 
   function update(tracks, context = {}) {
@@ -170,6 +175,7 @@ export function createZoneMonitor(options = {}) {
   return {
     update,
     reset,
+    setZone,
     getZone: () => ({ ...zone }),
   };
 }

@@ -8,6 +8,41 @@
   gap: 18px;
 }
 
+.zone-handle {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: #00d4ff;
+  border: 2px solid #fff;
+  border-radius: 2px;
+  z-index: 3;
+  touch-action: none;
+}
+
+.zone-handle.nw {
+  top: -6px;
+  left: -6px;
+  cursor: nw-resize;
+}
+
+.zone-handle.ne {
+  top: -6px;
+  right: -6px;
+  cursor: ne-resize;
+}
+
+.zone-handle.sw {
+  bottom: -6px;
+  left: -6px;
+  cursor: sw-resize;
+}
+
+.zone-handle.se {
+  bottom: -6px;
+  right: -6px;
+  cursor: se-resize;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -216,6 +251,28 @@
 .v2x-viewport.is-critical {
   border-color: rgba(255, 59, 92, 0.75);
   box-shadow: 0 0 26px rgba(255, 59, 92, 0.24);
+}
+
+.monitoring-zone-editor {
+  position: absolute;
+  z-index: 2;
+  border: 2px dashed #00d4ff;
+  background: rgba(0, 212, 255, 0.08);
+  box-sizing: border-box;
+  cursor: move;
+  touch-action: none;
+}
+
+.zone-label {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  padding: 3px 6px;
+  background: rgba(0, 0, 0, 0.75);
+  color: #00d4ff;
+  font-size: 10px;
+  font-weight: 600;
+  pointer-events: none;
 }
 
 .v2x-media-frame {

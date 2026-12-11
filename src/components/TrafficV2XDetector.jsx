@@ -80,7 +80,15 @@ export default function TrafficV2XDetector() {
   const [detections, setDetections] = useState([]);
   const [zoneStatus, setZoneStatus] = useState(EMPTY_ZONE_STATUS);
   const [telemetry, setTelemetry] = useState({ inferenceMs: 0, fps: 0 });
+  const [monitoringZone, setMonitoringZone] = useState({
+    x: 0.2,
+    y: 0.45,
+    width: 0.6,
+    height: 0.5,
+  });
 
+  const zoneInteractionRef = useRef(null);
+  const monitoringZoneRef = useRef(monitoringZone );
   const settingsRef = useRef({
     minConfidence,
     proximityThresholdPct,
@@ -90,7 +98,7 @@ export default function TrafficV2XDetector() {
   useEffect(() => {
     sourceModeRef.current = sourceMode;
   }, [sourceMode]);
-
+git
   useEffect(() => {
     settingsRef.current = {
       minConfidence,
@@ -575,6 +583,85 @@ export default function TrafficV2XDetector() {
     return map;
   }, [zoneStatus.occupants]);
 
+  function handleZonePointerDown(e) {
+    e.preventDefault();
+
+    const frame = e.currentTarget.parentElement;
+    const rect = frame.getBoundingClientRect();
+
+    zoneInteractionRef.current = {
+      startX: e.clientX,
+      startY: e.clientY,
+      frameWidth: rect.width,
+      frameHeight: rect.height,
+      initialZone: { ...monitoringZoneRef.current },
+      resize: e.target.dataset.resize || null,
+    };
+
+    e.currentTarget.setPointerCapture(e.pointerId);
+  }
+
+  function handleZonePointerMove(e) {
+    const interaction = zoneInteractionRef.current;
+    if (!interaction) return;
+
+    const {
+      startX,
+      startY,
+      frameWidth,
+      frameHeight,
+      initialZone,
+      resize,
+    } = interaction;
+
+    const dx = (e.clientX - startX) / frameWidth;
+    const dy = (e.clientY - startY) / frameHeight;
+
+    const minSize = 0.08;
+    let next = { ...initialZone };
+
+    if (!resize) {
+      // Move the entire zone
+      next.x = Math.max(0, Math.min(1 - next.width, initialZone.x + dx));
+      next.y = Math.max(0, Math.min(1 - next.height, initialZone.y + dy));
+    } else {
+      // Resize from the selected corner
+      if (resize.includes('e')) {
+        next.width = Math.max(minSize, Math.min(1 - initialZone.x, initialZone.width + dx));
+      }
+
+      if (resize.includes('s')) {
+        next.height = Math.max(minSize, Math.min(1 - initialZone.y, initialZone.height + dy));
+      }
+
+      if (resize.includes('w')) {
+        const right = initialZone.x + initialZone.width;
+        next.x = Math.max(0, Math.min(right - minSize, initialZone.x + dx));
+        next.width = right - next.x;
+      }
+
+      if (resize.includes('n')) {
+        const bottom = initialZone.y + initialZone.height;
+        next.y = Math.max(0, Math.min(bottom - minSize, initialZone.y + dy));
+        next.height = bottom - next.y;
+      }
+    }
+
+    monitoringZoneRef.current = next;
+    setMonitoringZone(next);
+  }
+
+  function handleZonePointerUp(e) {
+    if (!zoneInteractionRef.current) return;
+
+    zoneInteractionRef.current = null;
+
+    // Update the actual monitoring algorithm
+    zoneMonitorRef.current?.setZone(monitoringZoneRef.current);
+
+    setZoneStatus(EMPTY_ZONE_STATUS);
+  }
+
   return (
     <div className="v2x-shell">
       <header className="v2x-header">
@@ -647,9 +734,8 @@ export default function TrafficV2XDetector() {
       <main className="v2x-workspace">
         <section className="v2x-stage-column">
           <div
-            className={`v2x-viewport ${isDraggingOver ? 'is-dragging' : ''} ${
-              v2xStatus.level === 'critical' ? 'is-critical' : ''
-            }`}
+            className={`v2x-viewport ${isDraggingOver ? 'is-dragging' : ''} ${v2xStatus.level === 'critical' ? 'is-critical' : ''
+              }`}
             onDragOver={(e) => {
               e.preventDefault();
               setIsDraggingOver(true);
@@ -662,8 +748,8 @@ export default function TrafficV2XDetector() {
               style={
                 videoResolution.width > 0 && videoResolution.height > 0
                   ? {
-                      aspectRatio: `${videoResolution.width} / ${videoResolution.height}`,
-                    }
+                    aspectRatio: `${videoResolution.width} / ${videoResolution.height}`,
+                  }
                   : undefined
               }
             >
@@ -691,6 +777,24 @@ export default function TrafficV2XDetector() {
               />
 
               <canvas ref={canvasRef} className="v2x-canvas" />
+              <div
+                className="monitoring-zone-editor"
+                style={{
+                  left: `${monitoringZone.x * 100}%`,
+                  top: `${monitoringZone.y * 100}%`,
+                  width: `${monitoringZone.width * 100}%`,
+                  height: `${monitoringZone.height * 100}%`,
+                }}
+                onPointerDown={handleZonePointerDown}
+                onPointerMove={handleZonePointerMove}
+                onPointerUp={handleZonePointerUp}
+                onPointerCancel={handleZonePointerUp}
+              >
+                <span className="zone-handle nw" data-resize="nw" />
+                <span className="zone-handle ne" data-resize="ne" />
+                <span className="zone-handle sw" data-resize="sw" />
+                <span className="zone-handle se" data-resize="se" />
+              </div>
             </div>
 
             {sourceMode === 'idle' && (
