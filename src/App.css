@@ -1,0 +1,70 @@
+.roadsync-nav {
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 16px 24px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.roadsync-nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.roadsync-logo-tag {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 4px 10px;
+  border-radius: 7px;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  color: var(--accent-cyan);
+}
+
+.roadsync-nav-subtitle {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.roadsync-tabs {
+  display: inline-flex;
+  gap: 6px;
+  padding: 4px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+}
+
+.roadsync-tab {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.roadsync-tab:hover {
+  color: var(--text-primary);
+}
+
+.roadsync-tab.is-active {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+  color: var(--accent-cyan);
+}
+
+@media (max-width: 600px) {
+  .roadsync-nav {
+    padding: 12px 12px 4px;
+  }
+}
