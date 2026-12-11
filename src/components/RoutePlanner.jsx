@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import LocationSearch from './LocationSearch.jsx';
 import {
   fetchValhallaRoutes,
   formatDistanceKm,
@@ -24,6 +25,20 @@ export default function RoutePlanner() {
   const [routeError, setRouteError] = useState('');
 
   const abortControllerRef = useRef(null);
+
+  const handleOriginSelect = (location) => {
+    setOrigin(location);
+    setRoutes([]);
+    setSelectedRouteId(null);
+    setRouteError('');
+  };
+
+  const handleDestinationSelect = (location) => {
+    setDestination(location);
+    setRoutes([]);
+    setSelectedRouteId(null);
+    setRouteError('');
+  };
 
   useEffect(() => {
     return () => {
@@ -120,6 +135,21 @@ export default function RoutePlanner() {
     <div className="route-shell">
       <div className="route-workspace">
         <section className="route-map-column">
+          <div className="route-search-panel">
+            <LocationSearch
+              label="Origin"
+              placeholder="Search starting location..."
+              value={origin}
+              onSelect={handleOriginSelect}
+            />
+
+            <LocationSearch
+              label="Destination"
+              placeholder="Search destination..."
+              value={destination}
+              onSelect={handleDestinationSelect}
+            />
+          </div>
           <div className="route-map-toolbar">
             <div className="mode-pill-group" role="group" aria-label="Map click target">
               <button
@@ -131,9 +161,8 @@ export default function RoutePlanner() {
               </button>
               <button
                 type="button"
-                className={`mode-btn ${
-                  selectionMode === 'destination' ? 'is-active destination' : ''
-                }`}
+                className={`mode-btn ${selectionMode === 'destination' ? 'is-active destination' : ''
+                  }`}
                 onClick={() => setSelectionMode('destination')}
               >
                 2. Set Destination
@@ -166,6 +195,7 @@ export default function RoutePlanner() {
                 {isLoading ? 'Requesting Valhalla...' : 'Find Driving Routes'}
               </button>
             </div>
+            <section className="route-map-column"></section>
           </div>
 
           {routeError && (
@@ -204,9 +234,8 @@ export default function RoutePlanner() {
 
             <div className="waypoint-list">
               <div
-                className={`waypoint-card ${
-                  selectionMode === 'origin' ? 'is-editing' : ''
-                }`}
+                className={`waypoint-card ${selectionMode === 'origin' ? 'is-editing' : ''
+                  }`}
                 onClick={() => setSelectionMode('origin')}
                 role="button"
                 tabIndex={0}
@@ -222,9 +251,8 @@ export default function RoutePlanner() {
               </div>
 
               <div
-                className={`waypoint-card ${
-                  selectionMode === 'destination' ? 'is-editing' : ''
-                }`}
+                className={`waypoint-card ${selectionMode === 'destination' ? 'is-editing' : ''
+                  }`}
                 onClick={() => setSelectionMode('destination')}
                 role="button"
                 tabIndex={0}

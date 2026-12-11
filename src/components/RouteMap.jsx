@@ -73,6 +73,26 @@ export default function RouteMap({
     };
   }, []);
 
+
+  // Move map to selected waypoints
+useEffect(() => {
+  const map = mapRef.current;
+  if (!map) return;
+
+  const points = [origin, destination]
+    .filter(Boolean)
+    .map((point) => [point.lat, point.lng]);
+
+  if (points.length === 2) {
+    map.fitBounds(points, {
+      padding: [50, 50],
+      maxZoom: 15,
+    });
+  } else if (points.length === 1) {
+    map.setView(points[0], 15);
+  }
+}, [origin, destination]);
+
   // Render origin & destination markers
   useEffect(() => {
     const markersLayer = markersLayerRef.current;

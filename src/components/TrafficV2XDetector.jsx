@@ -98,7 +98,7 @@ export default function TrafficV2XDetector() {
   useEffect(() => {
     sourceModeRef.current = sourceMode;
   }, [sourceMode]);
-git
+
   useEffect(() => {
     settingsRef.current = {
       minConfidence,

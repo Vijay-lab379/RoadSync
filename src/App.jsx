@@ -15,7 +15,6 @@ export default function App() {
             Vision-Assisted Connected Mobility Prototype
           </span>
         </div>
-
         <div className="roadsync-tabs" role="tablist">
           <button
             type="button"
